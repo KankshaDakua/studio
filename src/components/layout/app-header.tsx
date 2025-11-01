@@ -1,6 +1,7 @@
 'use client';
 
 import { Zap } from 'lucide-react';
+import { ThemeToggle } from '../theme-toggle';
 
 function AnimatedPowerIcon() {
   return (
@@ -15,7 +16,10 @@ export default function AppHeader() {
   return (
     <header className="sticky top-0 z-20 flex items-center justify-between bg-background/80 p-4 backdrop-blur-sm border-b">
       <h1 className="text-xl font-bold text-primary tracking-tight">SmartSave Energy</h1>
-      <AnimatedPowerIcon />
+      <div className="flex items-center gap-4">
+        <ThemeToggle />
+        <AnimatedPowerIcon />
+      </div>
     </header>
   );
 }
