@@ -38,12 +38,12 @@ export default function SavingsCalculator() {
       // Update global state
       setUser(prev => ({
         ...prev,
-        predictedSavings: prev.predictedSavings + response.annualSavings / 12,
+        predictedSavings: prev.predictedSavings + response.monthlySavings,
       }));
 
       toast({
         title: "Savings Score Updated!",
-        description: `Your predicted monthly savings have increased by ₹${(response.annualSavings / 12).toFixed(2)}.`,
+        description: `Your predicted monthly savings have increased by ₹${response.monthlySavings.toFixed(2)}.`,
       });
 
     } catch (e) {
