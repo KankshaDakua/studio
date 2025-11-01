@@ -2,6 +2,7 @@
 import { atom } from 'jotai';
 import { mockUser } from './mock-data';
 import type { UserData } from './types';
+import { useEffect, useState } from 'react';
 
 // This function safely gets the initial user data from localStorage or falls back to mockUser.
 const getInitialUser = (): UserData => {
@@ -22,32 +23,33 @@ const getInitialUser = (): UserData => {
         }
     } catch (error) {
         console.error("Failed to parse user data from localStorage:", error);
-        return mockUser;
+        return mockUser; // Fallback to mockUser in case of parsing error
     }
 };
 
-// This is the base atom that holds the user data.
-const baseUserAtom = atom<UserData>(getInitialUser());
+const userAtomWithPersistence = atom<UserData>(getInitialUser());
 
-// This is the derived atom that components will use.
-// It has a custom write function to automatically persist any changes to localStorage.
 export const userAtom = atom(
-    (get) => get(baseUserAtom), // The 'read' function just gets the value from the base atom.
-    (get, set, newUser: UserData | ((prev: UserData) => UserData)) => {
-        // This 'write' function is called whenever the atom's state is set.
-        const currentUser = get(baseUserAtom);
-        const updatedUser = typeof newUser === 'function' ? newUser(currentUser) : newUser;
-        
-        // Update the state in the atom.
-        set(baseUserAtom, updatedUser);
-        
-        // Persist the new state to localStorage on the client side.
-        if (typeof window !== 'undefined') {
-            try {
-                window.localStorage.setItem('smart-save-user', JSON.stringify(updatedUser));
-            } catch (error) {
-                console.error("Failed to save user data to localStorage:", error);
-            }
-        }
+  (get) => get(userAtomWithPersistence),
+  (get, set, newUserData: UserData | ((prev: UserData) => UserData)) => {
+    const nextUserData =
+      typeof newUserData === 'function'
+        ? newUserData(get(userAtomWithPersistence))
+        : newUserData;
+    set(userAtomWithPersistence, nextUserData);
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem('smart-save-user', JSON.stringify(nextUserData));
     }
+  }
 );
+
+// A hook to handle client-side hydration for Jotai atoms.
+export const useHydrateAtoms = (initialState: [any, any][]) => {
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
+
+  return isHydrated ? initialState : [];
+};
