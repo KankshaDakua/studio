@@ -2,7 +2,8 @@
 
 import UserProfileCard from '@/components/profile/user-profile-card';
 import UsageHistoryChart from '@/components/profile/usage-history-chart';
-import { mockUser } from '@/lib/mock-data';
+import { useAtom } from 'jotai';
+import { userAtom } from '@/lib/store';
 import EnergyRankBadge from '@/components/profile/energy-rank-badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -21,7 +22,8 @@ import {
 import { useToast } from '@/hooks/use-toast';
 
 export default function ProfilePage() {
-  const { name, predictedSavings, usageHistory } = mockUser;
+  const [user] = useAtom(userAtom);
+  const { name, predictedSavings, usageHistory } = user;
   const { toast } = useToast();
 
   const handleAddMeter = () => {
@@ -33,7 +35,7 @@ export default function ProfilePage() {
 
   return (
     <div className="space-y-8">
-      <UserProfileCard name={name} />
+      <UserProfileCard />
       
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <Card>

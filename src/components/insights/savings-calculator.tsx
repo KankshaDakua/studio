@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { useForm, SubmitHandler } from 'react-hook-form';
+import { useAtom } from 'jotai';
+import { userAtom } from '@/lib/store';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -9,19 +11,21 @@ import { Label } from '@/components/ui/label';
 import { getSavingsSuggestion } from '@/app/actions';
 import type { SavingsCalculatorInput, SavingsCalculatorOutput } from '@/ai/flows/calculate-savings-potential';
 import { Loader2, TrendingUp } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function SavingsCalculator() {
   const { register, handleSubmit, formState: { errors } } = useForm<SavingsCalculatorInput>();
   const [result, setResult] = useState<SavingsCalculatorOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [, setUser] = useAtom(userAtom);
+  const { toast } = useToast();
 
   const onSubmit: SubmitHandler<SavingsCalculatorInput> = async (data) => {
     setIsLoading(true);
     setError(null);
     setResult(null);
     try {
-        // Convert string inputs from form to numbers
         const numericData: SavingsCalculatorInput = {
             applianceName: data.applianceName,
             currentEnergyUsage: Number(data.currentEnergyUsage),
@@ -30,6 +34,18 @@ export default function SavingsCalculator() {
         };
       const response = await getSavingsSuggestion(numericData);
       setResult(response);
+      
+      // Update global state
+      setUser(prev => ({
+        ...prev,
+        predictedSavings: prev.predictedSavings + response.annualSavings / 12,
+      }));
+
+      toast({
+        title: "Savings Score Updated!",
+        description: `Your predicted monthly savings have increased by ₹${(response.annualSavings / 12).toFixed(2)}.`,
+      });
+
     } catch (e) {
       setError(e instanceof Error ? e.message : 'An unknown error occurred.');
     } finally {
@@ -65,7 +81,7 @@ export default function SavingsCalculator() {
           </div>
           <Button type="submit" disabled={isLoading} className="w-full sm:w-auto">
             {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <TrendingUp className="mr-2 h-4 w-4" />}
-            Calculate Savings
+            Calculate & Update Savings
           </Button>
         </form>
 

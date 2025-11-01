@@ -1,11 +1,15 @@
-import { mockUser } from '@/lib/mock-data';
+'use client';
+
+import { useAtom } from 'jotai';
+import { userAtom } from '@/lib/store';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calendar, TrendingUp, Wallet } from 'lucide-react';
 
 export default function Summary() {
-  const { totalCost, predictedSavings } = mockUser;
+  const [user] = useAtom(userAtom);
+  const { totalCost, predictedSavings } = user;
   const monthlyProjection = totalCost * 30;
-  const emiDays = (predictedSavings / (monthlyProjection / 30)).toFixed(0);
+  const emiDays = predictedSavings > 0 && monthlyProjection > 0 ? (predictedSavings / (monthlyProjection / 30)).toFixed(0) : 0;
 
   return (
     <div>

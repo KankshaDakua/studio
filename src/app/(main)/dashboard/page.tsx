@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { mockUser } from '@/lib/mock-data';
+import { useAtom } from 'jotai';
+import { userAtom } from '@/lib/store';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import ApplianceCard from '@/components/dashboard/appliance-card';
@@ -9,7 +10,9 @@ import Summary from '@/components/dashboard/summary';
 import { DollarSign, Zap } from 'lucide-react';
 
 export default function DashboardPage() {
-  const { totalUsage, totalCost, appliances, predictedSavings } = mockUser;
+  const [user, setUser] = useAtom(userAtom);
+  const { totalUsage, totalCost, appliances, predictedSavings } = user;
+
   const savingsGoal = 1000;
   const savingsPercentage = (predictedSavings / savingsGoal) * 100;
 
