@@ -24,7 +24,7 @@ export default function ApplianceCard({ name, data }: ApplianceCardProps) {
   const usageRatio = data.current / data.expected;
   const isHighUsage = usageRatio > 2;
 
-  const handleCardClick = async () => {
+  const handleSuggestionClick = async () => {
     setIsDialogOpen(true);
     if (!insight) {
       setIsLoading(true);
@@ -48,12 +48,20 @@ export default function ApplianceCard({ name, data }: ApplianceCardProps) {
     <>
       <Card
         className={cn(
-          'flex flex-col items-center justify-center text-center p-2 cursor-pointer transition-all hover:bg-card/80',
-          isHighUsage ? 'border-destructive/50 hover:border-destructive' : ''
+          'flex flex-col items-center justify-center text-center p-2 transition-all relative',
+          isHighUsage ? 'border-destructive/50' : ''
         )}
-        onClick={handleCardClick}
       >
-        <CardHeader className="p-2">
+        <Button 
+            variant="ghost" 
+            size="icon" 
+            className="absolute top-1 right-1 h-7 w-7 text-muted-foreground hover:text-primary"
+            onClick={handleSuggestionClick}
+        >
+            <BrainCircuit className="h-4 w-4"/>
+            <span className="sr-only">Get AI Suggestion</span>
+        </Button>
+        <CardHeader className="p-2 pt-8">
           <Icon className={cn('h-8 w-8 mx-auto', isHighUsage ? 'text-destructive' : 'text-primary')} />
         </CardHeader>
         <CardContent className="p-2 flex-grow flex flex-col justify-center">
