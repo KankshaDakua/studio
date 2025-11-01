@@ -7,7 +7,6 @@ import { Progress } from '@/components/ui/progress';
 import ApplianceCard from '@/components/dashboard/appliance-card';
 import Summary from '@/components/dashboard/summary';
 import { DollarSign, Zap } from 'lucide-react';
-import AiSuggestions from '@/components/dashboard/ai-suggestions';
 
 export default function DashboardPage() {
   const { totalUsage, totalCost, appliances, predictedSavings } = mockUser;
@@ -60,8 +59,6 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
-
-      <AiSuggestions appliances={appliances} totalUsage={liveUsage} totalCost={liveCost} />
 
       <div>
         <h2 className="text-lg font-semibold mb-4">Live Appliance Usage</h2>
