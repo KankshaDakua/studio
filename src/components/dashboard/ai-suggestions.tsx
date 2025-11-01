@@ -24,6 +24,7 @@ export default function AiSuggestions({ appliances, totalUsage, totalCost }: AiS
       setIsLoading(true);
       setError(null);
       try {
+        // Use the initial totalUsage and totalCost for suggestions
         const result = await getEnergySavingSuggestions({
           appliances,
           totalUsage,
@@ -38,7 +39,8 @@ export default function AiSuggestions({ appliances, totalUsage, totalCost }: AiS
       }
     }
     fetchSuggestions();
-  }, [appliances, totalUsage, totalCost]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // We only want this to run once on mount
 
   return (
     <Card>
