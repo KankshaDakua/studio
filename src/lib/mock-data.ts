@@ -17,6 +17,7 @@ export const mockUser: UserData = {
     'Your Air Conditioner is consuming 3.5x more than expected. Try using it at 26°C to save up to ₹150/month.',
   ],
   predictedSavings: 650,
+  savingsGoal: 1000,
   usageHistory: [
     { date: 'Mon', usage: 10.2 },
     { date: 'Tue', usage: 11.5 },

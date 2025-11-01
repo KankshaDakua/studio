@@ -9,16 +9,16 @@ import ApplianceCard from '@/components/dashboard/appliance-card';
 import Summary from '@/components/dashboard/summary';
 import { DollarSign, PlusCircle, Zap } from 'lucide-react';
 import AddApplianceDialog from '@/components/dashboard/add-appliance-dialog';
+import SmartAlerts from '@/components/dashboard/smart-alerts';
 
 export default function DashboardPage() {
-  const [user, setUser] = useAtom(userAtom);
-  const { totalUsage, totalCost, appliances, predictedSavings } = user;
+  const [user] = useAtom(userAtom);
+  const { totalUsage, totalCost, appliances, predictedSavings, savingsGoal } = user;
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
-  const savingsGoal = 1000;
-  const savingsPercentage = (predictedSavings / savingsGoal) * 100;
+  const savingsPercentage = savingsGoal > 0 ? (predictedSavings / savingsGoal) * 100 : 0;
 
-  const costPerKWh = totalCost / totalUsage;
+  const costPerKWh = totalUsage > 0 ? totalCost / totalUsage : 0;
   const [liveUsage, setLiveUsage] = useState(totalUsage);
   const [liveCost, setLiveCost] = useState(totalCost);
 
@@ -53,17 +53,19 @@ export default function DashboardPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">₹ Savings Score</CardTitle>
+            <CardTitle className="text-sm font-medium">Monthly Savings Goal</CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">₹{predictedSavings}
-              <span className="text-sm text-muted-foreground"> / month</span>
+              <span className="text-sm text-muted-foreground"> / ₹{savingsGoal}</span>
             </div>
             <Progress value={savingsPercentage} className="mt-2 h-2" />
           </CardContent>
         </Card>
       </div>
+      
+      <SmartAlerts appliances={appliances} />
 
       <div>
         <h2 className="text-lg font-semibold mb-4">Live Appliance Usage</h2>

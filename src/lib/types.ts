@@ -11,5 +11,6 @@ export interface UserData {
   appliances: Record<string, Appliance>;
   suggestions: string[];
   predictedSavings: number;
+  savingsGoal: number; // New field for user's goal
   usageHistory: { date: string; usage: number }[];
 }

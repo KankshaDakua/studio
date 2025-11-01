@@ -20,10 +20,11 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { useToast } from '@/hooks/use-toast';
+import SavingsGoalCard from '@/components/profile/savings-goal-card';
 
 export default function ProfilePage() {
   const [user] = useAtom(userAtom);
-  const { name, predictedSavings, usageHistory } = user;
+  const { predictedSavings, usageHistory } = user;
   const { toast } = useToast();
 
   const handleAddMeter = () => {
@@ -47,34 +48,7 @@ export default function ProfilePage() {
             <EnergyRankBadge savings={predictedSavings} />
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Add New Meter</CardTitle>
-            <CardDescription>Simulate adding a new smart meter</CardDescription>
-          </CardHeader>
-          <CardContent className="flex justify-center items-center">
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="outline" className="w-full h-full flex-col gap-2 p-10">
-                  <PlusCircle className="h-8 w-8 text-primary" />
-                  <span>Simulate Meter</span>
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Simulation Mode</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    This is a demo feature. Clicking 'Add' would normally pair a new smart meter and populate your dashboard with new data.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleAddMeter}>Add</AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          </CardContent>
-        </Card>
+        <SavingsGoalCard />
       </div>
 
       <div>
@@ -82,6 +56,34 @@ export default function ProfilePage() {
         <UsageHistoryChart history={usageHistory} />
       </div>
 
+      <Card>
+        <CardHeader>
+          <CardTitle>Add New Meter</CardTitle>
+          <CardDescription>Simulate adding a new smart meter</CardDescription>
+        </CardHeader>
+        <CardContent className="flex justify-center items-center">
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="outline" className="w-full h-full flex-col gap-2 p-10">
+                <PlusCircle className="h-8 w-8 text-primary" />
+                <span>Simulate Meter</span>
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Simulation Mode</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This is a demo feature. Clicking 'Add' would normally pair a new smart meter and populate your dashboard with new data.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleAddMeter}>Add</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </CardContent>
+      </Card>
     </div>
   );
 }
