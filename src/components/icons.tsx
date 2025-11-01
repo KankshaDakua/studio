@@ -1,4 +1,4 @@
-import { AirVent, Fan, Refrigerator, Tv, Zap } from 'lucide-react';
+import { AirVent, Fan, Refrigerator, Tv, Zap, Microwave } from 'lucide-react';
 import type { LucideProps } from 'lucide-react';
 
 const WashingMachineIcon = (props: LucideProps) => (
@@ -28,6 +28,7 @@ export const Icons = {
   tv: Tv,
   fan: Fan,
   washingMachine: WashingMachineIcon,
+  microwave: Microwave,
   default: Zap,
 };
 
@@ -47,6 +48,9 @@ export function getApplianceIcon(applianceName: string) {
   }
   if (lowerCaseName.includes('fan')) {
     return Icons.fan;
+  }
+  if (lowerCaseName.includes('microwave')) {
+    return Icons.microwave;
   }
   return Icons.default;
 }

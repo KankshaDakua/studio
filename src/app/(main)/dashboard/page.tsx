@@ -7,11 +7,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import ApplianceCard from '@/components/dashboard/appliance-card';
 import Summary from '@/components/dashboard/summary';
-import { DollarSign, Zap } from 'lucide-react';
+import { DollarSign, PlusCircle, Zap } from 'lucide-react';
+import AddApplianceDialog from '@/components/dashboard/add-appliance-dialog';
 
 export default function DashboardPage() {
   const [user, setUser] = useAtom(userAtom);
   const { totalUsage, totalCost, appliances, predictedSavings } = user;
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
   const savingsGoal = 1000;
   const savingsPercentage = (predictedSavings / savingsGoal) * 100;
@@ -69,10 +71,19 @@ export default function DashboardPage() {
           {Object.entries(appliances).map(([name, data]) => (
             <ApplianceCard key={name} name={name} data={data} />
           ))}
+          <Card
+            className="flex flex-col items-center justify-center text-center p-4 transition-all border-dashed hover:border-primary hover:bg-accent/20 cursor-pointer"
+            onClick={() => setIsAddDialogOpen(true)}
+          >
+            <PlusCircle className="h-8 w-8 text-muted-foreground group-hover:text-primary" />
+            <p className="mt-2 text-sm font-medium text-muted-foreground">Add Appliance</p>
+          </Card>
         </div>
       </div>
       
       <Summary />
+
+      <AddApplianceDialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen} />
     </div>
   );
 }
