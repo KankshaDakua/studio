@@ -10,17 +10,52 @@ import Summary from '@/components/dashboard/summary';
 import { DollarSign, PlusCircle, Zap } from 'lucide-react';
 import AddApplianceDialog from '@/components/dashboard/add-appliance-dialog';
 import SmartAlerts from '@/components/dashboard/smart-alerts';
+import { Skeleton } from '@/components/ui/skeleton';
+
+function DashboardSkeleton() {
+    return (
+        <div className="space-y-6">
+          <div className="grid gap-4 md:grid-cols-2">
+            <Skeleton className="h-[110px]" />
+            <Skeleton className="h-[110px]" />
+          </div>
+          <Skeleton className="h-8 w-1/3" />
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <Skeleton className="h-[150px]" />
+            <Skeleton className="h-[150px]" />
+            <Skeleton className="h-[150px]" />
+            <Skeleton className="h-[150px]" />
+          </div>
+          <Skeleton className="h-8 w-1/4" />
+          <div className="grid gap-4 sm:grid-cols-3">
+             <Skeleton className="h-[100px]" />
+             <Skeleton className="h-[100px]" />
+             <Skeleton className="h-[100px]" />
+          </div>
+        </div>
+      );
+}
 
 export default function DashboardPage() {
   const [user] = useAtom(userAtom);
+  const [isClient, setIsClient] = useState(false);
   const { totalUsage, totalCost, appliances, predictedSavings, savingsGoal } = user;
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
 
   const savingsPercentage = savingsGoal > 0 ? (predictedSavings / savingsGoal) * 100 : 0;
 
   const costPerKWh = totalUsage > 0 ? totalCost / totalUsage : 0;
   const [liveUsage, setLiveUsage] = useState(totalUsage);
   const [liveCost, setLiveCost] = useState(totalCost);
+
+  useEffect(() => {
+    setLiveUsage(totalUsage)
+  }, [totalUsage]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -37,6 +72,10 @@ export default function DashboardPage() {
   useEffect(() => {
     setLiveCost(liveUsage * costPerKWh);
   }, [liveUsage, costPerKWh]);
+
+  if (!isClient) {
+    return <DashboardSkeleton />;
+  }
 
   return (
     <div className="space-y-6">

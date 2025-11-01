@@ -1,30 +1,40 @@
 'use client'
 import type { ReactNode } from 'react';
-import { Provider as JotaiProvider, useSetAtom } from 'jotai';
+import { Provider as JotaiProvider, useSetAtom, useAtom } from 'jotai';
 import BottomNav from '@/components/layout/bottom-nav';
 import AppHeader from '@/components/layout/app-header';
 import { userAtom, useHydrateAtoms } from '@/lib/store';
 import type { UserData } from '@/lib/types';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { mockUser } from '@/lib/mock-data';
 
 // This component will run on the client and hydrate the atom from localStorage.
 function HydrateUserAtom() {
-  const setUser = useSetAtom(userAtom);
+  const [user, setUser] = useAtom(userAtom);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const storedUser = window.localStorage.getItem('smart-save-user');
       if (storedUser) {
         try {
-          setUser(JSON.parse(storedUser));
+          const parsedUser = JSON.parse(storedUser);
+          if (JSON.stringify(parsedUser) !== JSON.stringify(user)) {
+             setUser(parsedUser);
+          }
         } catch (e) {
           console.error("Failed to parse user data from localStorage on hydration", e);
+          setUser(mockUser);
         }
+      } else {
+         setUser(mockUser);
+         window.localStorage.setItem('smart-save-user', JSON.stringify(mockUser));
       }
+      setHydrated(true);
     }
-  }, [setUser]);
+  }, [setUser, user]);
 
-  return null;
+  return hydrated ? null : <div />;
 }
 
 export default function MainLayout({ children }: { children: ReactNode }) {
