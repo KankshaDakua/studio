@@ -74,11 +74,11 @@ export default function ApplianceCard({ name, data }: ApplianceCardProps) {
     <>
       <Card
         className={cn(
-          'flex flex-col items-center justify-center text-center p-2 transition-all relative group',
+          'flex flex-col items-center justify-center text-center p-2 transition-all relative',
           isHighUsage ? 'border-destructive/50' : ''
         )}
       >
-        <div className="absolute top-1 left-1 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="absolute top-1 left-1 flex gap-1">
             <Button 
                 variant="ghost" 
                 size="icon" 
