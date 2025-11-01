@@ -1,14 +1,19 @@
 'use client';
 
 import { useState } from 'react';
+import { useAtom } from 'jotai';
 import type { Appliance } from '@/lib/types';
 import { getApplianceIcon } from '@/components/icons';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { AlertTriangle, Zap, BrainCircuit } from 'lucide-react';
+import { AlertTriangle, BrainCircuit, Pencil, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '../ui/button';
 import { getApplianceInsight } from '@/app/actions';
+import EditApplianceDialog from './edit-appliance-dialog';
+import { userAtom } from '@/lib/store';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '../ui/alert-dialog';
+import { useToast } from '@/hooks/use-toast';
 
 interface ApplianceCardProps {
   name: string;
@@ -16,16 +21,19 @@ interface ApplianceCardProps {
 }
 
 export default function ApplianceCard({ name, data }: ApplianceCardProps) {
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isInsightDialogOpen, setIsInsightDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [insight, setInsight] = useState<{ insight: string; recommendation: string } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [, setUser] = useAtom(userAtom);
+  const { toast } = useToast();
 
   const Icon = getApplianceIcon(name);
-  const usageRatio = data.current / data.expected;
+  const usageRatio = data.expected > 0 ? data.current / data.expected : 0;
   const isHighUsage = usageRatio > 2;
 
   const handleSuggestionClick = async () => {
-    setIsDialogOpen(true);
+    setIsInsightDialogOpen(true);
     if (!insight) {
       setIsLoading(true);
       try {
@@ -44,14 +52,67 @@ export default function ApplianceCard({ name, data }: ApplianceCardProps) {
     }
   };
 
+  const handleDelete = () => {
+    setUser(prev => {
+        const newAppliances = { ...prev.appliances };
+        delete newAppliances[name];
+        const newTotalUsage = prev.totalUsage - data.current;
+        return {
+            ...prev,
+            appliances: newAppliances,
+            totalUsage: newTotalUsage,
+        };
+    });
+    toast({
+      title: "Appliance Removed",
+      description: `${name} has been removed from your dashboard.`,
+      variant: 'destructive'
+    });
+  }
+
   return (
     <>
       <Card
         className={cn(
-          'flex flex-col items-center justify-center text-center p-2 transition-all relative',
+          'flex flex-col items-center justify-center text-center p-2 transition-all relative group',
           isHighUsage ? 'border-destructive/50' : ''
         )}
       >
+        <div className="absolute top-1 left-1 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+            <Button 
+                variant="ghost" 
+                size="icon" 
+                className="h-7 w-7 text-muted-foreground hover:text-primary"
+                onClick={() => setIsEditDialogOpen(true)}
+            >
+                <Pencil className="h-4 w-4"/>
+                <span className="sr-only">Edit</span>
+            </Button>
+             <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                >
+                    <Trash2 className="h-4 w-4"/>
+                    <span className="sr-only">Delete</span>
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This will permanently delete the {name} from your appliance list.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+        </div>
         <Button 
             variant="ghost" 
             size="icon" 
@@ -75,7 +136,8 @@ export default function ApplianceCard({ name, data }: ApplianceCardProps) {
           )}
         </CardContent>
       </Card>
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+
+      <Dialog open={isInsightDialogOpen} onOpenChange={setIsInsightDialogOpen}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -102,6 +164,13 @@ export default function ApplianceCard({ name, data }: ApplianceCardProps) {
           </div>
         </DialogContent>
       </Dialog>
+      
+      <EditApplianceDialog 
+        open={isEditDialogOpen} 
+        onOpenChange={setIsEditDialogOpen}
+        applianceName={name}
+        applianceData={data}
+      />
     </>
   );
 }
