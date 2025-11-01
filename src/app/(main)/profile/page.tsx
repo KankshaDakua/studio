@@ -1,3 +1,5 @@
+'use client';
+
 import UserProfileCard from '@/components/profile/user-profile-card';
 import UsageHistoryChart from '@/components/profile/usage-history-chart';
 import { mockUser } from '@/lib/mock-data';
@@ -16,9 +18,18 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { useToast } from '@/hooks/use-toast';
 
 export default function ProfilePage() {
   const { name, predictedSavings, usageHistory } = mockUser;
+  const { toast } = useToast();
+
+  const handleAddMeter = () => {
+    toast({
+      title: "New Meter Paired!",
+      description: "Dashboard data will be updated with the new meter readings.",
+    })
+  }
 
   return (
     <div className="space-y-8">
@@ -56,7 +67,7 @@ export default function ProfilePage() {
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction>Add</AlertDialogAction>
+                  <AlertDialogAction onClick={handleAddMeter}>Add</AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
