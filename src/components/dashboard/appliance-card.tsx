@@ -9,11 +9,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { AlertTriangle, BrainCircuit, Pencil, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '../ui/button';
-import { getApplianceInsight } from '@/app/actions';
+import { getApplianceInsight, getSavingsSuggestion } from '@/app/actions';
 import EditApplianceDialog from './edit-appliance-dialog';
 import { userAtom } from '@/lib/store';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '../ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
+import type { SavingsCalculatorOutput } from '@/ai/flows/calculate-savings-potential';
 
 interface ApplianceCardProps {
   name: string;
@@ -24,25 +25,38 @@ export default function ApplianceCard({ name, data }: ApplianceCardProps) {
   const [isInsightDialogOpen, setIsInsightDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [insight, setInsight] = useState<{ insight: string; recommendation: string } | null>(null);
+  const [savings, setSavings] = useState<SavingsCalculatorOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [, setUser] = useAtom(userAtom);
+  const [user, setUser] = useAtom(userAtom);
   const { toast } = useToast();
 
   const Icon = getApplianceIcon(name);
   const usageRatio = data.expected > 0 ? data.current / data.expected : 0;
   const isHighUsage = usageRatio > 2;
+  const costPerKWh = user.totalUsage > 0 ? user.totalCost / user.totalUsage : 0;
 
   const handleSuggestionClick = async () => {
     setIsInsightDialogOpen(true);
     if (!insight) {
       setIsLoading(true);
       try {
-        const result = await getApplianceInsight({
-          applianceName: name,
-          currentUsage: data.current,
-          expectedUsage: data.expected,
-        });
-        setInsight(result);
+        const [insightResult, savingsResult] = await Promise.all([
+            getApplianceInsight({
+                applianceName: name,
+                currentUsage: data.current,
+                expectedUsage: data.expected,
+            }),
+            getSavingsSuggestion({
+                applianceName: name,
+                currentEnergyUsage: data.current,
+                newApplianceEnergyUsage: data.expected,
+                costPerKWh: costPerKWh
+            })
+        ]);
+        
+        setInsight(insightResult);
+        setSavings(savingsResult);
+
       } catch (error) {
         console.error(error);
         setInsight({ insight: 'Could not load insight.', recommendation: 'Please try again later.' });
@@ -149,18 +163,22 @@ export default function ApplianceCard({ name, data }: ApplianceCardProps) {
             </DialogDescription>
           </DialogHeader>
           <div className="mt-4 space-y-4">
-            <h3 className="font-semibold flex items-center gap-2"><BrainCircuit className="text-primary h-5 w-5"/> AI Upgrade Suggestion</h3>
             {isLoading && <p className="text-sm text-muted-foreground">Generating insight...</p>}
             {insight && (
               <div className="p-4 bg-muted/50 rounded-lg text-sm">
-                <p className="font-semibold">{insight.insight}</p>
+                <h3 className="font-semibold flex items-center gap-2"><BrainCircuit className="text-primary h-5 w-5"/> AI Insight</h3>
+                <p className="font-semibold mt-2">{insight.insight}</p>
                 <p className="mt-2 text-muted-foreground">{insight.recommendation}</p>
               </div>
             )}
+            {savings && (
              <div className="p-4 bg-accent/20 rounded-lg text-sm">
-                <p className="font-semibold">EMI Comparison</p>
-                <p className="mt-2 text-muted-foreground">Upgrading could cover the EMI for a new energy-efficient model in just a few months!</p>
+                <p className="font-semibold">EMI Payback Comparison</p>
+                <p className="mt-2 text-muted-foreground">
+                    By upgrading, your monthly savings of <strong className="text-foreground">₹{savings.monthlySavings.toFixed(0)}</strong> could cover the EMI for a new model in just <strong className="text-foreground">{savings.paybackPeriodMonths} months!</strong>
+                </p>
               </div>
+            )}
           </div>
         </DialogContent>
       </Dialog>
