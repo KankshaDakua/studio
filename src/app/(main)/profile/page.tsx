@@ -39,10 +39,10 @@ export default function ProfilePage() {
             <CardTitle>Add New Meter</CardTitle>
             <CardDescription>Simulate adding a new smart meter</CardDescription>
           </CardHeader>
-          <CardContent className="flex justify-center items-center h-full">
+          <CardContent className="flex justify-center items-center">
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="outline" className="w-full h-full flex-col gap-2">
+                <Button variant="outline" className="w-full h-full flex-col gap-2 p-10">
                   <PlusCircle className="h-8 w-8 text-primary" />
                   <span>Simulate Meter</span>
                 </Button>
